@@ -54,16 +54,100 @@ export { cn } from "<ds>/components/lib/utils"
 - **테마 브리지**: 컴포넌트가 `@/theme`를 부른다. 앱의 프로바이더 위치가 다르면
   별명 대신 브리지 파일 한 장: MVLD `src/theme.tsx` → `export { ThemeProvider, useTheme } from "@/ui/theme"`.
 
-## 2. 신규 프로젝트 적용
+## 2. 신규 프로젝트 적용 — 서브모듈 표준 절차
 
-1. `index.css`에 위 `@import` 두 줄(순서: tailwind → scrollbar → tokens) + 필요하면 `@source`.
-2. `components/ui/*` 슬롯을 리익스포트로 채운다( 쓰는 것만으로도 충분, 나머지는 추가).
-3. `lib/utils.ts`를 `cn` 리익스포트로 교체.
-4. 테마 프로바이더를 `{ mode, setMode, theme, osTheme }` 계약으로 둔다(`@/theme`).
-   위치가 다르면 브리지 파일.
-5. 폰트: `@fontsource-variable/inter` + `pretendard` dynamic subset(DESIGN.md §4).
-6. 형제/부모 폴더에서 물리면 §1의 `paths` pin + `dedupe` 두 줄.
-7. 셸 플래그: 윈도우가 안 굴러하는 고정 셸이면 `<html data-sb-shell-fixed>`.
+> 배달 = git 서브모듈. **npm 패키지 배포는 검증하지 않았다.**
+
+```sh
+# 앱 루트에서 — 서브모듈을 프로젝트 안에 둔다
+git init                                        # 이미 저장소면 생략
+git submodule add https://github.com/unflac/Forma.git vendor/Forma
+```
+
+- **`vendor/Forma` 안에서 `npm install` 금지** — 컴포넌트의 `react`·`@radix-ui/*`·
+  `sonner`·`lucide-react`·`clsx`·`tailwind-merge`·`class-variance-authority` 해석이
+  앱 `node_modules`로 상승한다. 의존성 버전 = Forma 루트 `package.json`
+- **Tailwind**: `tailwindcss`와 `@tailwindcss/vite`는 **4.1 이상**
+  (`@source not` 지원 범위). `vite.config`에 `tailwindcss()`, `@` 별칭을
+  vite와 tsconfig 양쪽에 설정
+- **앱 `src/index.css` 전체**(import·`@source` 경로는 CSS 파일 기준):
+
+```css
+@import "tailwindcss";
+@import "../vendor/Forma/design-system/scrollbar.css";
+@import "../vendor/Forma/design-system/tokens.css";
+
+/* 컴포넌트가 vendor 서브모듈에 있으면 클래스 스캔을 직접 켠다 */
+@source "../vendor/Forma/design-system/components/**/*.tsx";
+/* 샘플 앱·문서의 우발적 클래스 유입 차단 */
+@source not "../vendor/Forma/src/**";
+@source not "../vendor/Forma/**/*.md";
+@source not "../vendor/Forma/scripts/**";
+@source not "../scripts/**"; /* 선택 — 검증 스크립트(프로브 등)가 있을 때만 */
+```
+
+- `@source not`은 샘플 앱·문서·스크립트 전용 클래스를 스캔에서 빼는다.
+  프로젝트 루트 안 서브모듈은 자동 스캔이 덮지만, `@source` 줄은 DS 폴더가
+  루트 밖으로 움직일 때를 대비해 명시적으로 유지한다
+- **리익스포트 슬롯** — 경로 슬롯만 프로젝트 로컬:
+
+```ts
+/* src/lib/utils.ts */
+export { cn } from "../../vendor/Forma/design-system/components/lib/utils"
+
+/* src/components/ui/button.tsx */
+export { Button, buttonVariants } from "../../../vendor/Forma/design-system/components/ui/button"
+```
+
+- **테마**: 앱 소유 `src/theme.tsx`, 계약 `{ mode, setMode, theme, osTheme }`,
+  `@` 별칭 목표 위치(컴포넌트가 `@/theme`를 임포트). `vendor/Forma/src/theme.tsx`를
+  앱의 `src/theme.tsx`로 복사하고 저장 키 `forma-theme-mode`를 앱 고유 이름으로 바꾼다.
+  부수 동작은 앱별(§3), 위치가 다르면 브리지 파일
+- **폰트·언어**: `@fontsource-variable/inter` + `pretendard` dynamic subset
+  (DESIGN.md §4) + 문서 `lang` 속성 — 라틴/한글 타이포 규칙이 `lang`로 전환된다
+
+```tsx
+/* src/main.tsx */
+import { StrictMode } from "react"
+import { createRoot } from "react-dom/client"
+import "@fontsource-variable/inter"
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css"
+import "./index.css"
+import { App } from "./App"
+import { ThemeProvider } from "./theme"
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
+  </StrictMode>,
+)
+```
+
+- **토스트**: 쓰려면 앱(`ThemeProvider` 안, 예: 루트)에 `Toaster`를 한 번 렌더링한다 —
+  렌더링해야 토스트가 보인다
+- **`paths` 고정 + `resolve.dedupe`**: DS를 가져오는 쪽 폴더에 **자체 `node_modules`가
+  있을 때만**(형제/부모 앱, §1) 추가. 프로젝트 루트 안 서브모듈은 불필요
+- **셸 플래그**: 윈도우가 안 굴러하는 고정 셸이면 `<html data-sb-shell-fixed>`
+- **복제·재현**: `git clone` → `git submodule update --init` → `npm install` → `npm run build`
+- **업데이트 절차**:
+
+```sh
+cd vendor/Forma
+git fetch origin
+git checkout <커밋>   # 서브모듈 커밋 올리기
+cd ../..
+# Forma 루트 package.json의 의존성 변경을 확인해 앱 package.json에 반영
+# — 서브모듈 커밋만 올리면 새 의존성이 빠진다
+npm install
+npm run build                            # + 화면 확인(테마 쌍·컴포넌트)
+git add vendor/Forma package.json package-lock.json
+git commit
+```
+
+- **예외는 앱 소유 파일에**: 저장 키·i18n·토스트 상주 시간·`@source` 범위·
+  콘솔 CSS(§3) — `vendor` 안을 고치지 않는다
 
 ## 3. 환경별 차이 (공통화하지 않는 것)
 

@@ -2,7 +2,7 @@
 
 > 여러 앱(웹앱·데스크톱·대시보드·설정)에서 공통으로 쓰는 독립 디자인 시스템.
 > 출발점은 설치된 스킬 `desktop-ui-design`의 OpenAI 마케팅 사이트 분석이나, **마케팅 복제가 아니라 앱 서피스로 확장한 체계**다.
-> 마지막 정합화: 2026-12-24 · 기준 소스: `src/` 실제 구현
+> 마지막 정합화: 2026-12-25 · 기준 소스: `design-system/` + `src/` 실제 구현
 
 ## 0. 읽는 법 — 상태 범례
 
@@ -21,7 +21,7 @@
 - **에디토리얼 모노크롬 앱 시스템**: 셸은 조용하고 콘텐츠가 말한다. 셸 색 = 잉크·종이·유틸리티 그레이 세 자리, 색채는 시맨틱 틴트·차트·이미지에서만 `[확정]`
 - **단일 스택, 스크립트별 2 패밀리, 역할은 크기로**: 라틴 = Inter, 한글 = Pretendard(글리프 폴백), 역할은 크기·웨이트·트래킹으로 구분하고 서클 패밀리를 늘리지 않는다 `[확정]`
 - **형태의 문법**: 외곽 반경 한 가족(`rounded-lg`) + 내부 인디케이터(`rounded-md`) + 원형 예외(`rounded-full`) `[확정]`
-- **토큰 단일 출처**: 색·반경·폰트·모션은 `src/index.css` 한 곳에서 파생 `[확정]`
+- **토큰 단일 출처**: 색·반경·폰트·모션은 `design-system/tokens.css` 한 곳에서 파생(스크롤바 규격 = `design-system/scrollbar.css`) `[확정]`
 - **제어기는 공통, 콘텐츠는 화면이 소유**: 컴포넌트는 형태·동작·상태만 관리하고 내용과 상태는 페이지가 가진다 `[확정]`
 - **한글 네이티브**: `lang` 속성으로 라틴/한글 타이포 규칙을 전환하고, 폰트는 유니코드 청크로 로드 `[확정]`
 - **테마는 토큰 반전**: 다크 = 같은 구조에서 변수만 뒤집음 `[확정]`
@@ -204,7 +204,7 @@
 
 ## 8. 공통 컴포넌트 규칙
 
-모두 `src/components/ui/`에 있고 형태·상태·동작만 소유한다. 내용·상태는 페이지가 주입.
+모두 `design-system/components/ui/`에 있고(앱 `src/components/ui/*` = 리익스포트) 형태·상태·동작만 소유한다. 내용·상태는 페이지가 주입.
 
 ### Button `[확정]`
 - 베리언트: `default`(primary) · `secondary` · `outline` · `ghost` · `destructive`
@@ -381,7 +381,7 @@
 - 폼 필드: 1 / 2(md)
 
 ### 12.7 스크롤바 `[확정]`
-- 구현: `scrollbar.css` 단일 파일 import(`index.css` → base 레이어) — 라이브러리 0, 네이티브 스크롤(휠·트랙패드·키보드·thumb 드래그·트랙 클릭) 그대로, 컴포넌트 중복 클래스 0
+- 구현: `design-system/scrollbar.css` 단일 파일 — 앱 `index.css`가 import(base 레이어) — 라이브러리 0, 네이티브 스크롤(휠·트랙패드·키보드·thumb 드래그·트랙 클릭) 그대로, 컴포넌트 중복 클래스 0
 - 규격: 두께 6(세로·가로) · thumb 모서리 999 · track = 컨테이너 배경(투명 처리해 컨테이너 표면과 동일) · 코너 없음 — thumb만 표시
 - 지터: `scrollbar-gutter: stable` 전역 + hidden/clip 클래스(`overflow-hidden`·`-clip` 변형) `auto` 리셋 — 스크롤 여부와 무관하게 트랙 영역 확보(표시/숨김에 따른 본문 가로 위치 변화 0), thumb은 오버플로 때만 표시. hidden/clip(헤더 클리핑·드롭다운 밴드·섹션)은 기존 기하 보존(지터 inside 0)
 - 상·하단 캡: `::-webkit-scrollbar-button` 6px·투명 — thumb은 캡 제외 영역에서만 표시·이동, 캡은 track과 동일 배경(투명)·버튼/아이콘/테두리/장식 0. Chromium·WebKit 적용 / Firefox는 캡 속성 없음 → thumb 전체 트랙(스킵, 우회 구현 없음)
@@ -426,7 +426,7 @@
 1. **공통 우선**: 선택 UI는 `SegmentedControl`, 입력은 `Input/Select`, 트리거는 `Button`, 메시징은 `Toaster` — 신규 화면은 개별 구현 금지
 2. **전파 보장**: 디자인·모션·상태는 컴포넌트 파일 한 곳 → 사용 전 화면 동시 반영. 화면 쪽에 인디케이터·트랙·링을 복제하지 않는다
 3. **소유 구분**: 컴포넌트 = 형태·동작·상태 스타일 / 페이지 = 값·상태·내용·페이드 키
-4. **토큰 출처**: 색·반경·폰트·모션·커서·스크롤바는 `index.css` · 베이스 레이어. 화면에서 하드코딩 반경·색 금지
+4. **토큰 출처**: 색·반경·폰트·모션·커서는 `design-system/tokens.css`, 스크롤바는 `design-system/scrollbar.css`(앱 `index.css` import) · 베이스 레이어. 화면에서 하드코딩 반경·색 금지
 5. **역할 분리**: 세그먼트(균등 선택) ≠ 탭(일반) ≠ 셀렉트(연결 창) ≠ 드롭다운(메뉴) ≠ 스위치(이진) — 합치지 않는다
 6. **문구**: `i18n` 키로 한·영 동시 제공, `lang` 전환이 타이포 규칙까지 이끈다 · 로케일 UI = 글로브 드롭다운(목록 English/한국어, 현재 항목 = 체크) · 초기 로케일 = 저장 우선 → 시스템 언어(`ko*`/`en*` 우선) → 기본 영어 `[확정]`
 7. **커서·포커스**: 베이스 레이어 규칙이 자동 적용되므로 컴포넌트에 cursor/링 클래스를 또 붙이지 않는다
@@ -461,7 +461,7 @@
 | `design-system/components/ui/*` | 버튼·입력·셀렉트·드롭다운·탭·세그먼트·스위치·배지·카드·테이블·다이얼로그·툴팁·토스트·라벨·구분선 — 형태·동작·상태의 단일 사본 |
 | `design-system/components/lib/utils.ts` | `cn` 단일 사본 |
 | `design-system/README.md` | 연결 방식(리익스포트·`@source`·`paths` pin·`dedupe`·테마 브리지) + 신규 프로젝트 적용 + 환경별 차이 |
-| `src/index.css` | 진입점 — `tailwindcss` + `scrollbar.css` + `tokens.css` import(프로젝트 소유 것만) |
+| `src/index.css` | 샘플 앱 진입점 — `tailwindcss` + `design-system/{scrollbar,tokens}.css` import(프로젝트 소유 것만) |
 | `src/components/ui/*` | 위 컴포넌트의 리익스포트(경로 슬롯만 프로젝트 로컬) |
 | `src/lib/utils.ts` | `cn` 리익스포트 |
 | `src/components/*` | 셸(사이드바·토퍼)·차트 |
@@ -471,6 +471,8 @@
 | `DESIGN.md` | 이 문서 — 새 앱의 기준 |
 | `scripts/shot.mjs` | 테마 쌍 스크린샷(엣지 헤드리스 CDP) — 공통 시스템 시각 검증 |
 
-> 새 앱 이식: `index.css`에 `design-system/{scrollbar,tokens}.css` import + `@source` →
-> `components/ui/*`·`lib/utils.ts` 리익스포트 → 테마 프로바이더 계약(`@/theme`) → 위 원칙대로 조합.
-> 형제/부모 폴더에서 물리면 `paths` pin + `resolve.dedupe`(README §1). 사본은 만들지 않는다.
+> 새 앱: `vendor/Forma` 서브모듈을 두고 README §2 절차를 따라 한다 — `index.css`에
+> `design-system/{scrollbar,tokens}.css` import와 `@source`, `components/ui/*`·`lib/utils.ts`
+> 리익스포트, 테마 프로바이더 계약(`@/theme`), 폰트와 `lang` 속성까지 마친 뒤 위 원칙대로 조합한다.
+> 형제/부모 폴더처럼 자체 `node_modules`를 물리는 앱이면 `paths` pin과 `resolve.dedupe`를 더한다(README §1).
+> 사본은 만들지 않는다.
