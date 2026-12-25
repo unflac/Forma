@@ -1,0 +1,93 @@
+/* ── Scrollbar spec (Forma) — drop-in, token contract ──────────
+   한 파일 이식: 프로젝트 전역 CSS에서 `@import "./scrollbar.css";`
+   (tailwind import 뒤). 색은 전부 토큰 폴백 — Forma 계열 명명
+   (--border / --muted-foreground / --foreground / --background)이
+   없으면 :root·.dark 에서 --sb-* 만 지정하면 된다. 다크는 프로젝트의
+   .dark 가 토큰을 뒤집는 순간 따라간다.
+   나프:
+     --sb-w          트랙·thumb 두께 (6px)
+     --sb-cap        thumb 상·하단 공백 (6px)
+     --sb-thumb      기본 / --sb-thumb-hover 호버 / --sb-thumb-active 드래그
+     --sb-track      그루브·캡 채움 (transparent = 컨테이너 배경)
+     --sb-canvas     html·body 트랙 = 캔버스 위의 윈도우 그루브
+   셸 플래그: 윈도우가 안 굴러하는 고정 셸(예: 380×560 팝업)은 <html>
+   에 data-sb-shell-fixed — html·body가 지터를 내어준다.
+   Firefox는 표준 속성만 쓴다: Gecko 전용 판별 supports 뒤(Chromium은
+   표준 속성이 커스텀 트랙을 이겨 6px가 붕괴함). 캡 속성이 없어 thumb는
+   트랙 끝까지 — 우회 구현 없음.                            */
+
+:root {
+  --sb-w: 6px;
+  --sb-cap: 6px;
+  --sb-thumb: var(--border, #e5e7eb);
+  --sb-thumb-hover: var(--muted-foreground, #767881);
+  --sb-thumb-active: var(--foreground, #000000);
+  --sb-track: transparent;
+  --sb-canvas: var(--background, #ffffff);
+}
+
+@layer base {
+  /* 지터 확보: 스크롤 여부와 무관하게 트랙 영역 상주 — 표시/숨김 시프트 0,
+     thumb은 오버플로 때만. 감춘 박스(클립·밴드·게이지)와 셸 플래그는 리셋 */
+  * {
+    scrollbar-gutter: stable;
+  }
+  :where(
+      .overflow-hidden,
+      .overflow-x-hidden,
+      .overflow-y-hidden,
+      .overflow-clip,
+      .overflow-x-clip,
+      .overflow-y-clip
+    ),
+  html[data-sb-shell-fixed],
+  body[data-sb-shell-fixed] {
+    scrollbar-gutter: auto;
+  }
+
+  @supports (-moz-appearance: button) and (not (-webkit-border-horizontal-spacing: 0)) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--sb-thumb) var(--sb-track);
+    }
+    *:hover {
+      scrollbar-color: var(--sb-thumb-hover) var(--sb-track);
+    }
+    *:active {
+      scrollbar-color: var(--sb-thumb-active) var(--sb-track);
+    }
+  }
+
+  *::-webkit-scrollbar {
+    width: var(--sb-w);
+    height: var(--sb-w);
+  }
+  *::-webkit-scrollbar-track {
+    background: var(--sb-track);
+  }
+  /* 빈 그루브: 요소 지터는 컨테이너 배경인데 윈도우 그루브만 캔버스 위 —
+     캔버스색으로 칠해 표면처럼 읽힌다(WebView2는 기본 회색으로 그음) */
+  html::-webkit-scrollbar-track,
+  body::-webkit-scrollbar-track {
+    background: var(--sb-canvas);
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--sb-thumb);
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--sb-thumb-hover);
+  }
+  *::-webkit-scrollbar-thumb:active {
+    background: var(--sb-thumb-active);
+  }
+  /* 캡: thumb 상·하단 공백 — 트랙과 같은 배경, 장식 0 */
+  *::-webkit-scrollbar-button {
+    width: var(--sb-w);
+    height: var(--sb-cap);
+    background: var(--sb-track);
+  }
+  *::-webkit-scrollbar-corner {
+    background: var(--sb-track);
+  }
+}

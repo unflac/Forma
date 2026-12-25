@@ -1,0 +1,305 @@
+@custom-variant dark (&:is(.dark *));
+
+/* ── Forma theme tokens ─────────────────────────────────────────
+   Light : paper canvas, ink type, soft-cloud utility surface
+   Dark  : off-black canvas, paper type, lifted utility surface
+   Radius: base = lg (8) · inner indicators = md (6) · circles = full
+   Density: compact 32 · default 40 · emphasis 48
+   ────────────────────────────────────────────────────────────── */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: "Inter Variable", "Pretendard Variable", Pretendard, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+}
+
+:root,
+.light-scope {
+  --radius: 0.5rem;
+
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f1f1;
+  --secondary-foreground: #000000;
+  --muted: #f1f1f1;
+  --muted-foreground: #767881;
+  --accent: #e9e9e9;
+  --accent-foreground: #000000;
+  --destructive: #b04a30;
+  --destructive-foreground: #ffffff;
+  --success: #4c8066;
+  --success-foreground: #ffffff;
+  --warning: #b07f2e;
+  --warning-foreground: #ffffff;
+  --info: #3b82f6;
+  --info-foreground: #ffffff;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #3b82f6;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #121212;
+  --card-foreground: #fafafa;
+  --popover: #161616;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #0a0a0a;
+  --secondary: #1a1a1a;
+  --secondary-foreground: #fafafa;
+  --muted: #1a1a1a;
+  --muted-foreground: #8a8a8a;
+  --accent: #242424;
+  --accent-foreground: #fafafa;
+  --destructive: #d98a70;
+  --destructive-foreground: #0a0a0a;
+  --success: #8fbf9f;
+  --success-foreground: #0a0a0a;
+  --warning: #d9a94f;
+  --warning-foreground: #0a0a0a;
+  --info: #7aa5e8;
+  --info-foreground: #0a0a0a;
+  --border: #262626;
+  --input: #262626;
+  --ring: #60a5fa;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Forma cursor rules — system-wide, not per component:
+     pointer = affordance (links, enabled controls),
+     text    = selection surfaces (inputs, textareas, editable),
+     default = inert text and disabled controls */
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  [role="switch"]:not(:disabled),
+  [role="tab"],
+  [role="option"],
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"],
+  summary,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  .u-backdrop,
+  .u-toast {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"]:disabled,
+  [aria-disabled="true"] {
+    cursor: default;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
+  }
+
+  /* reading text = arrow; selectable copy (u-body*) keeps the native I-beam.
+     :not([role]) — an element that is itself an affordance (e.g. a dropdown
+     item carrying u-label + role=menuitem) keeps its role cursor */
+  :where(.u-display, .u-h1, .u-h2, .u-h3, .u-label, .u-caption, .u-num):not([role]) {
+    cursor: default;
+  }
+  /* ...but text sitting inside an affordance stays pointer */
+  :where(
+      button:not(:disabled),
+      a[href],
+      [role="button"]:not(:disabled),
+      [role="switch"]:not(:disabled),
+      [role="tab"],
+      [role="option"],
+      [role="menuitem"],
+      .u-toast,
+      .u-backdrop
+    )
+    :is(.u-display, .u-h1, .u-h2, .u-h3, .u-label, .u-caption, .u-num) {
+    cursor: pointer;
+  }
+}
+
+
+/* ── Text roles (Forma type scale) ─────────────────────────── */
+@keyframes forma-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes forma-tip-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@layer components {
+  .u-tip-in {
+    animation: forma-tip-in 0.16s ease-out;
+  }
+  .u-tip-out {
+    animation: forma-tip-out 0.12s ease-in;
+  }
+}
+
+@keyframes forma-fade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer components {
+  .u-fade-in {
+    animation: forma-fade 0.18s ease-out;
+  }
+  .u-display {
+    font-size: 48px;
+    font-weight: 500;
+    line-height: 1.16;
+    letter-spacing: -1.44px;
+  }
+  .u-h1 {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.21;
+    letter-spacing: 0.3px;
+  }
+  .u-h2 {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.26;
+    letter-spacing: -0.22px;
+  }
+  .u-h3 {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.32;
+    letter-spacing: -0.18px;
+  }
+  .u-body-lg {
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.65;
+    letter-spacing: -0.17px;
+  }
+  .u-body {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: -0.16px;
+  }
+  .u-label {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .u-caption {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .u-num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Korean: no negative tracking, +line-height for Hangul metrics */
+[lang="ko"] .u-display {
+  letter-spacing: 0;
+  line-height: 1.24;
+}
+[lang="ko"] .u-h1 {
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+[lang="ko"] .u-h2 {
+  letter-spacing: 0;
+  line-height: 1.36;
+}
+[lang="ko"] .u-h3 {
+  letter-spacing: 0;
+  line-height: 1.42;
+}
+[lang="ko"] .u-body-lg {
+  letter-spacing: 0;
+  line-height: 1.72;
+}
+[lang="ko"] .u-body {
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

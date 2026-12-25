@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Verification baseline
+.ds-baseline/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Cache
+.vite/
+.turbo/
+.cache/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Verification screenshots
+scripts/shots/
