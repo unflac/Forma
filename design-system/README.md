@@ -136,18 +136,105 @@ createRoot(document.getElementById("root")!).render(
 ```sh
 cd vendor/Forma
 git fetch origin
-git checkout <커밋>   # 서브모듈 커밋 올리기
+git checkout <커밋>   # 서브모듈 커밋 올리기 — detached HEAD가 정상(앱 커밋이 gitlink로 기록)
 cd ../..
 # Forma 루트 package.json의 의존성 변경을 확인해 앱 package.json에 반영
 # — 서브모듈 커밋만 올리면 새 의존성이 빠진다
 npm install
 npm run build                            # + 화면 확인(테마 쌍·컴포넌트)
 git add vendor/Forma package.json package-lock.json
-git commit
+git commit                               # 앱 커밋이 서브모듈 gitlink를 기록
 ```
+
+- **신규 앱 화면 확인**: `npm run preview` 후 브라우저에서 — 테마 토글·저장 복원,
+  컴포넌트 렌더링, 폰트, 토큰 색, 스크롤바. §4의 스크립트들은 공통 변경 검증용이고,
+  신규 앱은 이 최소 절차로 충분하다
 
 - **예외는 앱 소유 파일에**: 저장 키·i18n·토스트 상주 시간·`@source` 범위·
   콘솔 CSS(§3) — `vendor` 안을 고치지 않는다
+
+### 골격 — §2가 지정하지 않은 파일
+
+`forma-starter`(서브모듈 절차 검증 앱)에서 검증한 코드.
+
+```ini
+# .gitignore
+node_modules
+dist
+verify
+```
+
+`package.json`의 `scripts` 조각 — 의존성 버전은 Forma 루트 `package.json` 기준:
+
+```json
+"scripts": {
+  "dev": "vite",
+  "build": "tsc --noEmit && vite build",
+  "preview": "vite preview"
+}
+```
+
+`index.html` — `lang`이 라틴/한글 타이포 규칙의 전환점(DESIGN.md §1·§5):
+
+```html
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>…</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+```
+
+```ts
+/* vite.config.ts */
+import { fileURLToPath, URL } from "node:url"
+import { defineConfig } from "vite"
+import react from "@vitejs/plugin-react"
+import tailwindcss from "@tailwindcss/vite"
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
+})
+```
+
+```json
+/* tsconfig.json — @ 별칭의 tsconfig 쪽 (컴파일러 옵션은 Vite React 기본형) */
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}
+```
 
 ## 3. 환경별 차이 (공통화하지 않는 것)
 
